@@ -1,0 +1,35 @@
+# Python / Flask Backend
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+venv/
+env/
+*.egg-info/
+.pytest_cache/
+
+# Local SQLite database & Ultralytics runtime config
+backend/instance/*
+!backend/instance/.gitkeep
+
+# User uploaded meal images & generated crops/annotations
+backend/uploads/*
+!backend/uploads/.gitkeep
+!backend/uploads/crops/
+!backend/uploads/annotated/
+backend/uploads/crops/*
+!backend/uploads/crops/.gitkeep
+backend/uploads/annotated/*
+!backend/uploads/annotated/.gitkeep
+
+# Node / Vite Frontend
+frontend/node_modules/
+frontend/dist/
+frontend/.vite/
+*.local
+
+# Environment & IDE caches
+.env
+.env.*
+.DS_Store
+Thumbs.db
