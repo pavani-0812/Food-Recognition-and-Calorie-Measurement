@@ -100,6 +100,14 @@ FOOD_NUTRITION_DB: dict[str, dict] = {
     "yogurt": _entry("Plain Yogurt / Curd", 61, 3.5, 4.7, 3.3, 0.0, 4.7, 100, 0.09, True, "171284"),
     "pickle": _entry("Mixed Vegetable Pickle", 118, 1.6, 8.5, 8.2, 2.4, 2.1, 20, 0.04, False),
     "papad": _entry("Roasted Papad", 316, 21.2, 52.4, 2.8, 6.5, 1.4, 20, 0.08, False),
+    "chai": _entry("Masala Chai Tea", 48, 1.6, 6.8, 1.5, 0.0, 6.2, 150, 0.09, False),
+    "dhokla": _entry("Steamed Dhokla", 152, 5.8, 25.4, 2.9, 2.4, 4.1, 100, 0.11, False),
+    "jalebi": _entry("Jalebi", 358, 1.9, 64.2, 10.6, 0.5, 42.0, 60, 0.09, False),
+    "kaathi_rolls": _entry("Kathi Roll", 232, 9.8, 27.4, 9.2, 2.1, 2.4, 180, 0.16, False),
+    "kulfi": _entry("Malai Kulfi", 218, 4.6, 24.5, 11.4, 0.2, 20.8, 80, 0.09, False),
+    "paani_puri": _entry("Pani Puri", 176, 3.8, 28.4, 5.2, 2.8, 2.2, 120, 0.14, False),
+    "pakode": _entry("Pakora / Pakode", 295, 6.2, 31.4, 16.2, 3.1, 1.6, 90, 0.11, False),
+    "pav_bhaji": _entry("Pav Bhaji", 164, 4.5, 22.8, 6.1, 3.2, 3.4, 240, 0.19, False),
 
     # --- Everyday Breakfast / Meat / Bread / Produce ---
     "bread": _entry("Bread / Toast", 265, 9.0, 49.0, 3.2, 2.7, 5.0, 50, 0.12, True, "172687"),

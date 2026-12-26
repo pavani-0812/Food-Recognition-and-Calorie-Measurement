@@ -32,6 +32,7 @@ class Config:
     FOOD_DETECTOR_MODEL = os.path.join(MODELS_DIR, "food_detector", "yolov8_indian_food.pt")
     GENERAL_FOOD_DETECTOR_MODEL = os.path.join(MODELS_DIR, "food_detector", "yolov8s-worldv2.pt")
     FOOD_CLASSIFIER_MODEL = os.path.join(MODELS_DIR, "food_classifier", "mobilenet_v2_food101.bin")
+    INDIAN_FOOD_CLASSIFIER_MODEL = os.path.join(MODELS_DIR, "food_classifier", "mobilenet_v2_indian20.pth")
     DATASET_DIR = os.path.join(PROJECT_ROOT, "dataset")
 
     # Confidence thresholds

@@ -1,0 +1,129 @@
+{
+  "benchmarks": [
+    {
+      "image": "breakfast_plate.jpg",
+      "latency_ms": 5623.4,
+      "detected_items": 2,
+      "avg_confidence": 0.8424,
+      "totals": {
+        "calories": 548.0,
+        "protein": 37.7,
+        "carbs": 1.7,
+        "fat": 42.0,
+        "fiber": 0.0,
+        "sugar": 0.4
+      },
+      "items": [
+        {
+          "food_name": "Fried Egg",
+          "confidence": 0.9676,
+          "portion_grams": 100.7,
+          "calories": 197.4,
+          "is_verified_nutrition": true
+        },
+        {
+          "food_name": "Cooked Bacon",
+          "confidence": 0.7172,
+          "portion_grams": 64.8,
+          "calories": 350.6,
+          "is_verified_nutrition": true
+        }
+      ]
+    },
+    {
+      "image": "chicken_rice_salad.jpg",
+      "latency_ms": 5483.3,
+      "detected_items": 3,
+      "avg_confidence": 0.702,
+      "totals": {
+        "calories": 545.3,
+        "protein": 45.6,
+        "carbs": 50.8,
+        "fat": 17.2,
+        "fiber": 6.5,
+        "sugar": 9.7
+      },
+      "items": [
+        {
+          "food_name": "Steamed White Rice",
+          "confidence": 0.944,
+          "portion_grams": 80.8,
+          "calories": 105.0,
+          "is_verified_nutrition": true
+        },
+        {
+          "food_name": "Stir-Fried Chicken & Vegetables",
+          "confidence": 0.9159,
+          "portion_grams": 280.8,
+          "calories": 387.5,
+          "is_verified_nutrition": false
+        },
+        {
+          "food_name": "Vegetable Soup",
+          "confidence": 0.246,
+          "portion_grams": 110.0,
+          "calories": 52.8,
+          "is_verified_nutrition": true
+        }
+      ]
+    },
+    {
+      "image": "indian_thali.jpg",
+      "latency_ms": 6372.7,
+      "detected_items": 6,
+      "avg_confidence": 0.7681,
+      "totals": {
+        "calories": 647.7,
+        "protein": 22.9,
+        "carbs": 115.7,
+        "fat": 9.3,
+        "fiber": 12.7,
+        "sugar": 5.1
+      },
+      "items": [
+        {
+          "food_name": "Steamed White Rice",
+          "confidence": 0.9116,
+          "portion_grams": 79.7,
+          "calories": 103.6,
+          "is_verified_nutrition": true
+        },
+        {
+          "food_name": "Steamed White Rice",
+          "confidence": 0.8877,
+          "portion_grams": 122.4,
+          "calories": 159.1,
+          "is_verified_nutrition": true
+        },
+        {
+          "food_name": "Cucumber",
+          "confidence": 0.8283,
+          "portion_grams": 40.2,
+          "calories": 6.0,
+          "is_verified_nutrition": true
+        },
+        {
+          "food_name": "Chole (Chickpea Curry)",
+          "confidence": 0.787,
+          "portion_grams": 111.8,
+          "calories": 154.3,
+          "is_verified_nutrition": false
+        },
+        {
+          "food_name": "Lentil Dal Curry",
+          "confidence": 0.7039,
+          "portion_grams": 84.1,
+          "calories": 97.6,
+          "is_verified_nutrition": true
+        },
+        {
+          "food_name": "Chapati / Roti",
+          "confidence": 0.4903,
+          "portion_grams": 42.8,
+          "calories": 127.1,
+          "is_verified_nutrition": true
+        }
+      ]
+    }
+  ]
+}

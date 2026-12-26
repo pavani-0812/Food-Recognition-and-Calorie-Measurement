@@ -30,6 +30,7 @@ def get_ai_models() -> tuple[FoodDetector, FoodClassifier]:
     if _CLASSIFIER_SINGLETON is None:
         _CLASSIFIER_SINGLETON = FoodClassifier(
             weights_path=current_app.config["FOOD_CLASSIFIER_MODEL"],
+            indian_weights_path=current_app.config.get("INDIAN_FOOD_CLASSIFIER_MODEL"),
         )
     return _DETECTOR_SINGLETON, _CLASSIFIER_SINGLETON
 

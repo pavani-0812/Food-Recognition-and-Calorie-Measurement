@@ -28,6 +28,10 @@ frontend/dist/
 frontend/.vite/
 *.local
 
+# Raw downloaded training datasets & YOLO runs (keep sample_images and training artifacts)
+dataset/indian_food/
+training/runs/
+
 # Environment & IDE caches
 .env
 .env.*

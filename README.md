@@ -39,11 +39,33 @@ nutrivision/
       styles/           # index.css
   models/
     food_detector/      # yolov8_indian_food.pt (6.2 MB), yolov8s-worldv2.pt (25.9 MB)
-    food_classifier/    # mobilenet_v2_food101.bin (19.1 MB)
+    food_classifier/    # mobilenet_v2_food101.bin (19.1 MB), mobilenet_v2_indian20.pth (10.5 MB)
+  training/
+    prepare_dataset.py  # Downloads & extracts rajistics/indian_food_images (20 classes)
+    train_mobilenetv2.py # Two-stage PyTorch MobileNetV2 transfer learning & metrics
+    train_yolo_food.py  # YOLOv8 multi-food bounding box fine-tuning (GPU/Colab)
+    evaluate_pipeline.py # End-to-end multi-food detection & nutrition benchmark
+    artifacts/          # training_curves.png, confusion_matrix.png, evaluation_report.json
   dataset/
     sample_images/      # Multi-food test meal photos
   start_nutrivision.bat
 ```
+
+## Model Training & Evaluation Results
+
+### Custom Fine-Tuned Classifier (`MobileNetV2-Indian20`)
+
+Trained locally with two-stage PyTorch transfer learning ([train_mobilenetv2.py](training/train_mobilenetv2.py)) on the 20-class `rajistics/indian_food_images` dataset (**5,328** training images, **941** held-out test images):
+
+- **Stage 1 (2 epochs):** Frozen ImageNet backbone, trained custom Dropout + 2-layer MLP head (`lr=1.5e-3`, AdamW, label smoothing `0.05`) → `80.34%` Top-1 validation accuracy.
+- **Stage 2 (4 epochs):** Unfroze upper inverted residual blocks (`features[14:]`) with cosine annealing (`lr=3e-4`) → **`88.31%` Top-1 accuracy**, **`97.45%` Top-5 accuracy**, **`0.8844` Macro F1-score**, and **`35.29 ms` CPU inference latency per crop**.
+- Saved artifacts: `models/food_classifier/mobilenet_v2_indian20.pth`, `training/artifacts/training_curves.png`, `training/artifacts/confusion_matrix.png`, and `training/artifacts/evaluation_report.json`.
+
+### End-to-End Multi-Food Benchmark (`evaluate_pipeline.py`)
+
+- **`indian_thali.jpg`**: 6 detected items (`avg_conf = 0.768`), `647.7 kcal` total
+- **`chicken_rice_salad.jpg`**: 3 detected items (`avg_conf = 0.702`), `545.3 kcal` total
+- **`breakfast_plate.jpg`**: 2 detected items (`avg_conf = 0.842`), `548.0 kcal` total
 
 ## Setup & Running Locally (Windows)
 

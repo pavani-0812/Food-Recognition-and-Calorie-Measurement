@@ -1,0 +1,191 @@
+{
+  "model": "MobileNetV2 (Two-Stage Transfer Learning)",
+  "dataset": "rajistics/indian_food_images (20 classes)",
+  "train_samples": 5328,
+  "test_samples": 941,
+  "best_val_top1": 0.8831,
+  "best_val_top5": 0.9745,
+  "best_epoch": 6,
+  "macro_f1": 0.8844,
+  "weighted_f1": 0.883,
+  "cpu_latency_ms": 35.29,
+  "checkpoint_path": "d:\\food\\nutrivision\\models\\food_classifier\\mobilenet_v2_indian20.pth",
+  "history": [
+    {
+      "epoch": 1,
+      "stage": "head_warmup",
+      "train_loss": 1.6489,
+      "train_top1": 0.5877,
+      "val_loss": 1.105,
+      "val_top1": 0.746,
+      "val_top5": 0.9405
+    },
+    {
+      "epoch": 2,
+      "stage": "head_warmup",
+      "train_loss": 1.0702,
+      "train_top1": 0.7703,
+      "val_loss": 0.9755,
+      "val_top1": 0.8034,
+      "val_top5": 0.9532
+    },
+    {
+      "epoch": 3,
+      "stage": "fine_tune",
+      "train_loss": 0.9273,
+      "train_top1": 0.8208,
+      "val_loss": 0.8299,
+      "val_top1": 0.8565,
+      "val_top5": 0.9681
+    },
+    {
+      "epoch": 4,
+      "stage": "fine_tune",
+      "train_loss": 0.6807,
+      "train_top1": 0.9084,
+      "val_loss": 0.7807,
+      "val_top1": 0.8767,
+      "val_top5": 0.9724
+    },
+    {
+      "epoch": 5,
+      "stage": "fine_tune",
+      "train_loss": 0.5706,
+      "train_top1": 0.9491,
+      "val_loss": 0.7348,
+      "val_top1": 0.881,
+      "val_top5": 0.9756
+    },
+    {
+      "epoch": 6,
+      "stage": "fine_tune",
+      "train_loss": 0.5035,
+      "train_top1": 0.9733,
+      "val_loss": 0.7239,
+      "val_top1": 0.8831,
+      "val_top5": 0.9745
+    }
+  ],
+  "per_class": {
+    "burger": {
+      "precision": 0.9615,
+      "recall": 0.9615,
+      "f1": 0.9615,
+      "support": 52
+    },
+    "butter_naan": {
+      "precision": 0.8571,
+      "recall": 0.7925,
+      "f1": 0.8235,
+      "support": 53
+    },
+    "chai": {
+      "precision": 0.963,
+      "recall": 0.9123,
+      "f1": 0.9369,
+      "support": 57
+    },
+    "chapati": {
+      "precision": 0.7917,
+      "recall": 0.8507,
+      "f1": 0.8201,
+      "support": 67
+    },
+    "chole_bhature": {
+      "precision": 0.8909,
+      "recall": 0.9074,
+      "f1": 0.8991,
+      "support": 54
+    },
+    "dal_makhani": {
+      "precision": 0.9167,
+      "recall": 0.8,
+      "f1": 0.8544,
+      "support": 55
+    },
+    "dhokla": {
+      "precision": 0.8909,
+      "recall": 0.9245,
+      "f1": 0.9074,
+      "support": 53
+    },
+    "fried_rice": {
+      "precision": 0.913,
+      "recall": 0.9545,
+      "f1": 0.9333,
+      "support": 44
+    },
+    "idli": {
+      "precision": 0.8913,
+      "recall": 0.8913,
+      "f1": 0.8913,
+      "support": 46
+    },
+    "jalebi": {
+      "precision": 0.9706,
+      "recall": 0.8684,
+      "f1": 0.9167,
+      "support": 38
+    },
+    "kaathi_rolls": {
+      "precision": 0.8372,
+      "recall": 0.8182,
+      "f1": 0.8276,
+      "support": 44
+    },
+    "kadai_paneer": {
+      "precision": 0.8095,
+      "recall": 0.9444,
+      "f1": 0.8718,
+      "support": 54
+    },
+    "kulfi": {
+      "precision": 0.8462,
+      "recall": 0.825,
+      "f1": 0.8354,
+      "support": 40
+    },
+    "masala_dosa": {
+      "precision": 0.8654,
+      "recall": 0.9574,
+      "f1": 0.9091,
+      "support": 47
+    },
+    "momos": {
+      "precision": 0.9184,
+      "recall": 0.9184,
+      "f1": 0.9184,
+      "support": 49
+    },
+    "paani_puri": {
+      "precision": 0.8947,
+      "recall": 0.9444,
+      "f1": 0.9189,
+      "support": 18
+    },
+    "pakode": {
+      "precision": 0.8936,
+      "recall": 0.8936,
+      "f1": 0.8936,
+      "support": 47
+    },
+    "pav_bhaji": {
+      "precision": 0.8095,
+      "recall": 0.8095,
+      "f1": 0.8095,
+      "support": 42
+    },
+    "pizza": {
+      "precision": 0.8919,
+      "recall": 0.8919,
+      "f1": 0.8919,
+      "support": 37
+    },
+    "samosa": {
+      "precision": 0.9231,
+      "recall": 0.8182,
+      "f1": 0.8675,
+      "support": 44
+    }
+  }
+}

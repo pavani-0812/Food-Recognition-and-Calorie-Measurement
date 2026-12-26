@@ -2,6 +2,7 @@ import os
 import threading
 from typing import Any, cast
 import torch
+import torch.nn as nn
 import torch.nn.functional as F
 import torchvision.models as models
 import torchvision.transforms as transforms
@@ -108,14 +109,18 @@ def _humanize_label(raw_label: str) -> str:
 class FoodClassifier:
     """
     Hybrid Food Classifier combining:
-    1. CLIP ViT-B/32 multi-prompt zero-shot visual recognition (broad culinary & staple coverage + non-food rejection).
-    2. MobileNetV2 fine-tuned on Food-101 (101 plated dish categories).
+    1. Custom fine-tuned MobileNetV2-Indian20 (20 Indian & everyday dishes, 88.31% Top-1).
+    2. CLIP ViT-B/32 multi-prompt zero-shot visual recognition (broad culinary & staple coverage + non-food rejection).
+    3. MobileNetV2 fine-tuned on Food-101 (101 plated dish categories).
     """
 
-    def __init__(self, weights_path: str):
+    def __init__(self, weights_path: str, indian_weights_path: str | None = None):
         self.weights_path = weights_path
+        self.indian_weights_path = indian_weights_path
         self._lock = threading.Lock()
         self._mobilenet = None
+        self._indian_mobilenet = None
+        self._indian_classes: list[str] = []
         self._clip_model = None
         self._clip_preprocess = None
         self._clip_keys: list[str] = []
@@ -131,7 +136,11 @@ class FoodClassifier:
         ])
 
     def _ensure_loaded(self) -> None:
-        if self._mobilenet is not None and self._clip_model is not None:
+        if (
+            self._mobilenet is not None
+            and self._clip_model is not None
+            and (not self.indian_weights_path or not os.path.isfile(self.indian_weights_path) or self._indian_mobilenet is not None)
+        ):
             return
         with self._lock:
             if self._mobilenet is None:
@@ -150,6 +159,27 @@ class FoodClassifier:
                 model.load_state_dict(cleaned)
                 model.eval()
                 self._mobilenet = model
+
+            if (
+                self._indian_mobilenet is None
+                and self.indian_weights_path
+                and os.path.isfile(self.indian_weights_path)
+            ):
+                ind_ckpt = torch.load(self.indian_weights_path, map_location="cpu", weights_only=False)
+                ind_classes = list(ind_ckpt.get("classes", []))
+                if ind_classes:
+                    ind_model = models.mobilenet_v2(num_classes=len(ind_classes))
+                    ind_model.classifier = nn.Sequential(
+                        nn.Dropout(p=0.30),
+                        nn.Linear(ind_model.last_channel, 256),
+                        nn.ReLU(inplace=True),
+                        nn.Dropout(p=0.20),
+                        nn.Linear(256, len(ind_classes)),
+                    )
+                    ind_model.load_state_dict(ind_ckpt["state_dict"])
+                    ind_model.eval()
+                    self._indian_classes = ind_classes
+                    self._indian_mobilenet = ind_model
 
             if self._clip_model is None:
                 import clip
@@ -194,7 +224,7 @@ class FoodClassifier:
         assert self._clip_preprocess is not None
         assert self._clip_text_matrix is not None
 
-        # 1. MobileNetV2 Food-101 inference
+        # 1. MobileNetV2 Food-101 + Custom MobileNetV2-Indian20 inference
         mn_tensor = cast(torch.Tensor, self._transform(crop_image)).unsqueeze(0)
         with torch.no_grad():
             mn_logits = self._mobilenet(mn_tensor)
@@ -209,6 +239,21 @@ class FoodClassifier:
             }
             for p, idx in zip(mn_top_probs.tolist(), mn_top_indices.tolist())
         ]
+
+        ind_top: list[dict[str, Any]] = []
+        if self._indian_mobilenet is not None and self._indian_classes:
+            with torch.no_grad():
+                ind_logits = self._indian_mobilenet(mn_tensor)
+                ind_probs = F.softmax(ind_logits, dim=1)[0]
+            ind_top_probs, ind_top_indices = torch.topk(ind_probs, k=min(top_k, len(self._indian_classes)))
+            for p, idx in zip(ind_top_probs.tolist(), ind_top_indices.tolist()):
+                raw_cls = self._indian_classes[idx]
+                _, ind_entry = lookup_food(raw_cls)
+                ind_top.append({
+                    "label": ind_entry["display_name"] if ind_entry else _humanize_label(raw_cls),
+                    "raw_class": raw_cls,
+                    "probability": round(float(p), 4),
+                })
 
         # 2. CLIP ViT-B/32 multi-prompt zero-shot inference
         clip_tensor = cast(torch.Tensor, self._clip_preprocess(crop_image)).unsqueeze(0)
@@ -265,12 +310,17 @@ class FoodClassifier:
                 clip_best = alt
                 clip_key, _ = lookup_food(clip_best["raw_class"])
 
-        # Ensemble fusion between CLIP ViT-B/32 and MobileNetV2 Food-101:
-        # - Agreement boosts confidence.
-        # - If MobileNetV2 is strongly confident (>= 0.72) on a Food-101 dish and CLIP isn't strongly
-        #   pointing to a non-Food-101 staple (like rice, chapati, dal, cucumber, fried_egg, bacon), prefer MobileNetV2.
-        # - Otherwise prefer CLIP (which covers both Food-101 and everyday/Indian staples accurately).
-        if clip_key and mn_key and clip_key == mn_key:
+        # Ensemble fusion between custom MobileNetV2-Indian20, CLIP ViT-B/32, and MobileNetV2 Food-101:
+        ind_best = ind_top[0] if ind_top else None
+        ind_key, _ = lookup_food(ind_best["raw_class"]) if ind_best else (None, None)
+
+        if ind_best and clip_key and ind_key and ind_key == clip_key:
+            chosen_raw = ind_best["raw_class"]
+            final_conf = min(0.99, 0.50 * ind_best["probability"] + 0.50 * clip_best["probability"] + 0.12)
+        elif ind_best and ind_best["probability"] >= 0.80 and clip_best["probability"] < 0.55:
+            chosen_raw = ind_best["raw_class"]
+            final_conf = ind_best["probability"]
+        elif clip_key and mn_key and clip_key == mn_key:
             chosen_raw = clip_best["raw_class"]
             final_conf = min(0.99, 0.55 * clip_best["probability"] + 0.45 * mn_best["probability"] + 0.15)
         elif mn_best["probability"] >= 0.80 and clip_best["probability"] < 0.40:
@@ -286,7 +336,7 @@ class FoodClassifier:
         # Merge top predictions cleanly for user correction suggestions
         merged_top = []
         seen_raw = set()
-        for item in clip_candidates[:top_k] + mn_top[:2]:
+        for item in clip_candidates[:top_k] + ind_top[:2] + mn_top[:2]:
             ck, _ = lookup_food(item["raw_class"])
             dedup_id = ck or item["raw_class"]
             if dedup_id not in seen_raw:
@@ -296,11 +346,12 @@ class FoodClassifier:
                 break
 
         det_clean = (detector_label or "food").strip().lower()
+        ind_desc = f" | MNv2-Ind20: {ind_best['label']}" if ind_best else ""
         return {
             "is_non_food": False,
             "food_name": display_name,
             "detector_label": _humanize_label(det_clean) if det_clean != "food" else "Food Region",
-            "classifier_label": f"CLIP: {clip_best['label']} | MNv2: {mn_best['label']}",
+            "classifier_label": f"CLIP: {clip_best['label']}{ind_desc} | MNv2-101: {mn_best['label']}",
             "classifier_confidence": clip_best["probability"],
             "confidence": round(float(final_conf), 4),
             "top_predictions": merged_top,
